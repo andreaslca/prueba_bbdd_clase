@@ -1,0 +1,46 @@
+version: "3"
+
+services:
+  apache:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trabajo_004_apache
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - postgres
+    environment:
+      APACHE_RUN_USER: www-data
+      APACHE_RUN_GROUP: www-data
+    networks:
+      - trabajo_004_network
+
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: trabajo_004_postgres
+    environment:
+      POSTGRES_DB: formularios_pg
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./formularios_pg/formularios_pg.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - trabajo_004_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U usuario"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  trabajo_004_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
